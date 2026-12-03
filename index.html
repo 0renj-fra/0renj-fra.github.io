@@ -1,20 +1,76 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>About Me</title>
-    <link rel="stylesheet" href="style.css" />
-  </head>
-  <body>
-    <h1>Welcome to My First Webpage!</h1>
-    <h2>About Me</h2>
-    <p>This is my first attempt at using CSS to style a web page.</p>
-    <img src="sample-image.jpg" alt="Oregon Duck mascot with the Oregon O logo" />
-    <ul>
-      <li>I like coding</li>
-      <li>I like learning HTML</li>
-    </ul>
-    <a href="https://www.google.com/">Visit Google</a>
-  </body>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arman Malhi | About Me</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Name, profile image and contact information -->
+    <header>
+        <img class="profile" src="profile.jpg" alt="Arman Malhi wearing a black blazer and white shirt outdoors">
+        <h1>Arman Malhi</h1>
+        <p class="subtitle">Computer Science Student | Business &amp; Entrepreneurship</p>
+        <hr>
+        <!-- Clickable contact information -->
+        <p class="contact">
+            <a href="mailto:malhi@uoregon.edu" title="Send me an email">malhi@uoregon.edu</a> ·
+            <a href="tel:+15303018836" title="Call me">(530) 301-8836</a> ·
+            <a href="https://www.linkedin.com/in/arman-malhi-698369444" title="View my LinkedIn profile">LinkedIn</a>
+        </p>
+        <p>Eugene, Oregon</p>
+    </header>
+    <main>
+        <section>
+            <h2>About Me</h2>
+            <p>I am a student at the University of Oregon interested in computer science, business, and entrepreneurship. I enjoy learning how technology can solve everyday problems and help businesses grow. My experience in customer service and small business projects has taught me the importance of communication, teamwork, and taking initiative.</p>
+        </section>
+        <section>
+            <h2>Education</h2>
+            <h3>University of Oregon</h3>
+            <p>Computer Science major and Business Administration pre-major</p>
+            <p>Expected graduation: 2030</p>
+            <p>Relevant coursework: Digital World (CS 110), Introduction to Business, and Trigonometry.</p>
+        </section>
+        <section>
+            <h2>Skills</h2>
+            <h3>Technical Skills</h3>
+            <ul>
+                <li>Python programming fundamentals</li>
+                <li>HTML and CSS fundamentals</li>
+                <li>Google Colab and basic data analysis</li>
+                <li>Social media and website management</li>
+            </ul>
+            <h3>Soft Skills</h3>
+            <ul>
+                <li>Communication and customer service</li>
+                <li>Teamwork and problem-solving</li>
+                <li>Entrepreneurial initiative</li>
+                <li>Fluent in English and Punjabi</li>
+            </ul>
+        </section>
+        <section>
+            <h2>Projects &amp; Experience</h2>
+            <ol>
+                <li><strong>AutoBot:</strong> Collaborated on a student startup concept for AI-assisted vehicle diagnosis.</li>
+                <li><strong>West Valley Window Cleaning:</strong> Started a local window cleaning business.</li>
+                <li><strong>Taste of India:</strong> Developed customer service skills as a host and server.</li>
+                <li><strong>E-commerce:</strong> Worked with a partner on an online automotive parts business.</li>
+            </ol>
+        </section>
+        <section id="portfolio">
+            <h2>CS 110 Project Portfolio</h2>
+            <p>Explore three of my Python projects, converted into HTML pages.</p>
+            <div class="project-grid">
+                <article class="project-card"><h3>Project 3: Turtle Graphics</h3><p>Reusable drawing functions and an enhanced mountain landscape.</p><a href="project3.html">View Project 3</a></article>
+                <article class="project-card"><h3>Project 4: Text Processing</h3><p>Comparing basic word counts and spaCy analysis of Pride and Prejudice.</p><a href="project4.html">View Project 4</a></article>
+                <article class="project-card"><h3>Project 5: Natural Language Processing</h3><p>Analyzing word and verb frequencies in Alice’s Adventures in Wonderland.</p><a href="project5.html">View Project 5</a></article>
+            </div>
+        </section>
+    </main>
+    <footer>
+        <p>&copy; 2026 Arman Malhi. Created for CS 110.</p>
+    </footer>
+</body>
 </html>

@@ -1,0 +1,134 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Project 5 — Natural Language Processing | CS 110</title><link rel="stylesheet" href="styles.css"></head><body><main><header><a href="index.html">← About Me</a><h1>Project 5 — Natural Language Processing</h1><p>Independent analysis of Alice’s Adventures in Wonderland</p></header><section><h2>Overview</h2><p>This Python program analyzes Chapters I–II of Lewis Carroll’s novel. It downloads public-domain text, extracts the chapters, normalizes words with spaCy, and ranks the top 15 meaningful words and top 10 verbs.</p><p><a href="https://www.gutenberg.org/ebooks/11">Original text: Project Gutenberg</a></p><h2>Skills</h2><p>Regular expressions, dictionaries, Counter, lemmatization and part-of-speech tagging.</p><p>Frequency counts are produced when the original Python program runs; no verified runtime output was supplied.</p></section><section><h2>Python implementation and analysis</h2><pre><code># Project 5: Independent Text Analysis and Extended NLP Exploration
+# Text: Alice&#x27;s Adventures in Wonderland, Chapters I-II
+# Author: Lewis Carroll
+# Source: https://www.gutenberg.org/ebooks/11
+# Why chosen: This story uses action and dialogue, making word and verb patterns interesting.
+# Approximate word count: At least 1,000 words; precise count printed at runtime.
+# Adaptation: Reads an online book and analyzes only its first two chapters.
+
+import operator
+import re
+from collections import Counter
+from urllib.request import urlopen
+
+import spacy
+
+TEXT_URL = &quot;https://www.gutenberg.org/ebooks/11.txt.utf-8&quot;
+
+
+def fetch_text(url):
+    &quot;&quot;&quot;Download a UTF-8 plain-text book from a public-domain source.&quot;&quot;&quot;
+    with urlopen(url, timeout=30) as response:
+        return response.read().decode(&quot;utf-8-sig&quot;)
+
+
+def choose_chapters(book):
+    &quot;&quot;&quot;Extract Chapters I and II, excluding the table of contents.&quot;&quot;&quot;
+    start_matches = list(re.finditer(r&quot;(?im)^\s*CHAPTER I\b[^\n]*&quot;, book))
+    end_matches = list(re.finditer(r&quot;(?im)^\s*CHAPTER III\b[^\n]*&quot;, book))
+    if not start_matches or not end_matches:
+        raise ValueError(&quot;Could not find the requested chapters in the book.&quot;)
+    # Prefer the chapter headings in the actual book, not those in its contents.
+    for start in reversed(start_matches):
+        ends = [end for end in end_matches if end.start() &gt; start.end()]
+        if ends:
+            text = book[start.end():ends[-1].start()].strip()
+            if len(text.split()) &gt;= 1000:
+                return text
+    raise ValueError(&quot;The extracted passage was less than 1,000 words.&quot;)
+
+
+def word_tokenization_normalization(text, nlp):
+    &quot;&quot;&quot;Keep alphabetic words, remove stop words, and lowercase lemmas.&quot;&quot;&quot;
+    doc = nlp(text)
+    return [token.lemma_.lower() for token in doc
+            if token.is_alpha and not token.is_stop]
+
+
+def word_count(word_list):
+    &quot;&quot;&quot;Count the occurrences of cleaned words.&quot;&quot;&quot;
+    return dict(Counter(word_list))
+
+
+def print_top_15_frequent_words(word_counts):
+    &quot;&quot;&quot;Display the 15 most common words with their counts.&quot;&quot;&quot;
+    top_words = sorted(word_counts.items(), key=operator.itemgetter(1), reverse=True)[:15]
+    print(&quot;\nTOP 15 MOST FREQUENT WORDS&quot;)
+    for number, (word, count) in enumerate(top_words, start=1):
+        print(f&quot;{number:2}. {word:&lt;16} {count}&quot;)
+    return top_words
+
+
+def print_top_10_verbs(text, nlp):
+    &quot;&quot;&quot;Find the 10 most frequent verbs using spaCy part-of-speech tagging.&quot;&quot;&quot;
+    doc = nlp(text)
+    verbs = [token.lemma_.lower() for token in doc
+             if token.pos_ == &quot;VERB&quot; and token.is_alpha and not token.is_stop]
+    top_verbs = Counter(verbs).most_common(10)
+    print(&quot;\nTOP 10 MOST FREQUENT VERBS&quot;)
+    for number, (verb, count) in enumerate(top_verbs, start=1):
+        print(f&quot;{number:2}. {verb:&lt;16} {count}&quot;)
+    return top_verbs
+
+
+def main():
+    try:
+        nlp = spacy.load(&quot;en_core_web_sm&quot;)
+    except OSError as exc:
+        raise SystemExit(
+            &quot;spaCy&#x27;s English model is missing. Run: &quot;
+            &quot;python -m spacy download en_core_web_sm&quot;
+        ) from exc
+
+    try:
+        text = choose_chapters(fetch_text(TEXT_URL))
+    except Exception as exc:
+        raise SystemExit(f&quot;Could not load the source text: {exc}&quot;) from exc
+
+    nlp.max_length = max(nlp.max_length, len(text) + 1)
+
+    print(&quot;Source: Alice&#x27;s Adventures in Wonderland, Chapters I-II, Lewis Carroll&quot;)
+    print(&quot;URL: https://www.gutenberg.org/ebooks/11&quot;)
+    print(f&quot;Approximate word count: {len(text.split())}&quot;)
+
+    cleaned_words = word_tokenization_normalization(text, nlp)
+    counts = word_count(cleaned_words)
+    print_top_15_frequent_words(counts)
+    print_top_10_verbs(text, nlp)
+
+
+# WORD FREQUENCY ANALYSIS (150-200 words)
+&quot;&quot;&quot;
+I chose the opening two chapters of Alice&#x27;s Adventures in Wonderland because
+there is a lot of movement, confusion, and curiosity as Alice enters a strange
+place. The program finds the fifteen most common meaningful words after removing
+common stop words, standardizing capitalization, and combining related word
+forms with lemmatization. The exact fifteen words and their counts are printed
+in the program output above. In interpreting that list, I would look for words
+about Alice herself, the unusual characters she encounters, and the things she
+notices or tries to understand. Repeated words can tell us which people and
+activities the narrator focuses on, but frequency is only one way to examine a
+story. A word that appears often is not necessarily the most important word.
+For example, a single event can change the plot even if its key words appear
+only once or twice. I was also interested in how preprocessing affects the
+results: removing stop words takes away words like &#x27;the&#x27; and &#x27;and&#x27;, while
+lemmatization combines forms such as &#x27;looked&#x27; and &#x27;looking&#x27; into &#x27;look&#x27;. These
+choices make the word list easier to compare, but they also remove some detail
+from the original writing.
+&quot;&quot;&quot;
+
+# EXTENDED ANALYSIS: VERBS (75-100 words)
+&quot;&quot;&quot;
+I chose verbs for my extended analysis because the opening chapters are driven
+by Alice&#x27;s actions and reactions. Verbs describe movement, speech, thinking,
+and changes in the strange world she enters. The output shows the ten most
+frequent verbs after spaCy identifies their parts of speech and combines forms
+of the same verb. I would compare movement verbs with verbs about noticing,
+asking, or thinking to see whether the text emphasizes physical adventure or
+Alice&#x27;s curiosity. Counting verbs cannot explain why an action happens, but it
+provides a useful starting point for interpreting the story.
+&quot;&quot;&quot;
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre></section><footer>Arman Malhi · CS 110 · University of Oregon</footer></main></body></html>

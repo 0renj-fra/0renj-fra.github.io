@@ -1,0 +1,243 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Project 3 — Turtle Graphics | CS 110</title><link rel="stylesheet" href="styles.css"></head><body><main><header><a href="index.html">← About Me</a><h1>Project 3 — Turtle Graphics</h1><p>Refactoring a sunny mountain scene</p></header><section><h2>Overview</h2><p>This project refactors a Python Turtle landscape into reusable functions for houses, trees, clouds and flowers. The original program supports O and E to switch between the original and enhanced scenes.</p><h2>Skills</h2><p>Functions, parameters, loops, geometry, event handling and code reuse.</p><p>The enhanced scene adds two houses, three trees, one cloud and eight flowers. This HTML page displays the original Python source; it does not run Turtle in the browser.</p></section><section><h2>Python implementation</h2><pre><code>&quot;&quot;&quot;
+Arman Malhi
+Project 3: Refactoring the sunny mountain scene from Project 2.
+
+I split the scene into focused helpers for the background, clouds, houses,
+trees, and flowers. Positioning utilities remove repeated jump_to calls.
+Size, position, and color parameters let the same figures be reused without
+copying their drawing code. All original starter functions are unchanged.
+
+The first scene keeps every Project 2 element in its original position.
+The enhanced scene adds two houses, three trees, a cloud, and eight flowers.
+Press E to view the enhanced scene and O to return to the original scene.
+The window stays open until it is closed.
+&quot;&quot;&quot;
+# loads the Turtle graphics module, which is a built-in library in Python
+import turtle
+import math
+
+def setup_turtle():
+    &quot;&quot;&quot;Initialize turtle with standard settings&quot;&quot;&quot;
+    t = turtle.Turtle()
+    t.speed(0)  # Fastest speed
+    screen = turtle.Screen()
+    screen.title(&quot;Turtle Graphics Assignment&quot;)
+    return t, screen
+
+
+def draw_rectangle(t, width, height, fill_color=None):
+    &quot;&quot;&quot;Draw a rectangle with optional fill&quot;&quot;&quot;
+    if fill_color:
+        t.fillcolor(fill_color)
+        t.begin_fill()
+    for _ in range(2):
+        t.forward(width)
+        t.right(90)
+        t.forward(height)
+        t.right(90)
+    if fill_color:
+        t.end_fill()
+
+def draw_square(t, size, fill_color=None):
+    &quot;&quot;&quot;Draw a square with optional fill&quot;&quot;&quot;
+    if fill_color:
+        t.fillcolor(fill_color)
+        t.begin_fill()
+    for _ in range(4):
+        t.forward(size)
+        t.right(90)
+    if fill_color:
+        t.end_fill()
+
+
+def draw_triangle(t, size, fill_color=None):
+    &quot;&quot;&quot;Draw an equilateral triangle with optional fill&quot;&quot;&quot;
+    if fill_color:
+        t.fillcolor(fill_color)
+        t.begin_fill()
+    for _ in range(3):
+        t.forward(size)
+        t.left(120)
+    if fill_color:
+        t.end_fill()
+
+
+def draw_circle(t, radius, fill_color=None):
+    &quot;&quot;&quot;Draw a circle with optional fill&quot;&quot;&quot;
+    if fill_color:
+        t.fillcolor(fill_color)
+        t.begin_fill()
+    t.circle(radius)
+    if fill_color:
+        t.end_fill()
+
+
+def draw_polygon(t, sides, size, fill_color=None):
+    &quot;&quot;&quot;Draw a regular polygon with given number of sides&quot;&quot;&quot;
+    if fill_color:
+        t.fillcolor(fill_color)
+        t.begin_fill()
+    angle = 360 / sides
+    for _ in range(sides):
+        t.forward(size)
+        t.right(angle)
+    if fill_color:
+        t.end_fill()
+
+def draw_curve(t, length, curve_factor, segments=10, fill_color=None):
+    &quot;&quot;&quot;
+    Draw a curved line using small line segments
+    
+    Parameters:
+    - t: turtle object
+    - length: total length of the curve
+    - curve_factor: positive for upward curve, negative for downward curve
+    - segments: number of segments (higher = smoother curve)
+    - fill_color: optional color to fill if creating a closed shape
+    &quot;&quot;&quot;
+    if fill_color:
+        t.fillcolor(fill_color)
+        t.begin_fill()
+        
+    segment_length = length / segments
+    # Save the original heading
+    original_heading = t.heading()
+    
+    for i in range(segments):
+        # Calculate the angle for this segment
+        angle = curve_factor * math.sin(math.pi * i / segments)
+        t.right(angle)
+        t.forward(segment_length)
+        t.left(angle)  # Reset the angle for the next segment
+    
+    # Reset to original heading
+    t.setheading(original_heading)
+    
+    if fill_color:
+        t.end_fill()
+        
+def jump_to(t, x, y):
+    &quot;&quot;&quot;Move turtle without drawing&quot;&quot;&quot;
+    t.penup()
+    t.goto(x, y)
+    t.pendown()
+
+
+#YOU MUST add function calls in this draw_scence function defintion
+# to create your scence (No statements outside of function definiions)
+def draw_scene(t):
+    &quot;&quot;&quot;Show the original scene; press E for enhanced or O for original.&quot;&quot;&quot;
+    # Helpers stay inside draw_scene so the starter functions are unchanged.
+    screen = t.getscreen()
+    screen.setup(900, 700)
+    t.pensize(2)
+
+    # Positioning utilities reuse the provided drawing functions.
+    def circle_at(x, y, radius, color):
+        jump_to(t, x, y)
+        draw_circle(t, radius, color)
+
+    def rectangle_at(x, y, width, height, color):
+        jump_to(t, x, y)
+        draw_rectangle(t, width, height, color)
+
+    def triangle_at(x, y, size, color):
+        jump_to(t, x, y)
+        draw_triangle(t, size, color)
+
+    # Composite figures use positions, sizes, and colors as parameters.
+    def draw_cloud(x, y, radius, spacing, rise, scale=1):
+        &quot;&quot;&quot;Draw three overlapping circles, with a higher center circle.&quot;&quot;&quot;
+        circle_at(x, y, radius * scale, &quot;white&quot;)
+        circle_at(x + spacing * scale, y + rise * scale,
+                  (radius + 5) * scale, &quot;white&quot;)
+        circle_at(x + 2 * spacing * scale, y, radius * scale, &quot;white&quot;)
+
+    def draw_house(x, y, scale=1, wall_color=&quot;wheat&quot;, roof_color=&quot;firebrick&quot;):
+        &quot;&quot;&quot;Draw walls, roof, windows, door, knob, and a path.&quot;&quot;&quot;
+        rectangle_at(x, y, 200 * scale, 170 * scale, wall_color)
+        triangle_at(x - 20 * scale, y, 240 * scale, roof_color)
+        for offset in (25, 130):
+            jump_to(t, x + offset * scale, y - 30 * scale)
+            draw_square(t, 45 * scale, &quot;lightcyan&quot;)
+        rectangle_at(x + 75 * scale, y - 90 * scale,
+                     50 * scale, 80 * scale, &quot;sienna&quot;)
+        circle_at(x + 115 * scale, y - 135 * scale, 4 * scale, &quot;gold&quot;)
+        rectangle_at(x + 75 * scale, y - 170 * scale,
+                     50 * scale, 160 * scale, &quot;tan&quot;)
+
+    def draw_tree(x, y, scale=1, leaf_color=&quot;forestgreen&quot;):
+        &quot;&quot;&quot;Use a trunk and round treetop to make a reusable tree.&quot;&quot;&quot;
+        rectangle_at(x, y, 30 * scale, 100 * scale, &quot;sienna&quot;)
+        circle_at(x + 15 * scale, y - 10 * scale, 60 * scale, leaf_color)
+
+    def draw_flower(x, y, color, scale=1):
+        &quot;&quot;&quot;Draw a flower with colored petals and a yellow center.&quot;&quot;&quot;
+        circle_at(x, y, 12 * scale, color)
+        circle_at(x, y + 7 * scale, 5 * scale, &quot;yellow&quot;)
+
+    def draw_background():
+        &quot;&quot;&quot;Draw the sky, sun, clouds, mountains, and grass in layer order.&quot;&quot;&quot;
+        screen.bgcolor(&quot;skyblue&quot;)
+        circle_at(300, 220, 45, &quot;gold&quot;)
+        draw_cloud(-290, 230, 25, 35, 10)
+        draw_cloud(80, 245, 22, 30, 5)
+        triangle_at(-430, -60, 310, &quot;slategray&quot;)
+        triangle_at(-180, -60, 350, &quot;lightslategray&quot;)
+        triangle_at(100, -60, 320, &quot;slategray&quot;)
+        rectangle_at(-450, -60, 900, 290, &quot;lightgreen&quot;)
+
+    def draw_original():
+        &quot;&quot;&quot;Preserve every Project 2 shape, position, color, and layer.&quot;&quot;&quot;
+        draw_background()
+        draw_house(-140, 30)
+        draw_tree(-330, -65)
+        draw_tree(285, -65)
+        circle_at(190, -290, 65, &quot;deepskyblue&quot;)
+        draw_flower(-200, -235, &quot;hotpink&quot;)
+        draw_flower(-280, -275, &quot;orange&quot;)
+        t.hideturtle()
+
+    def show_original():
+        &quot;&quot;&quot;Redraw Project 2 without adding anything to its picture.&quot;&quot;&quot;
+        t.clear()
+        t.setheading(0)
+        draw_original()
+        screen.title(&quot;Project 3 - Original | E: enhanced | O: original&quot;)
+
+    def show_enhanced():
+        &quot;&quot;&quot;Populate the original landscape by reusing composite figures.&quot;&quot;&quot;
+        show_original()
+        draw_cloud(-70, 255, 25, 35, 10, 0.6)
+        draw_house(95, 5, 0.4, &quot;lightyellow&quot;, &quot;maroon&quot;)
+        draw_house(-420, -180, 0.28, &quot;peachpuff&quot;, &quot;chocolate&quot;)
+        draw_tree(-425, -70, 0.55, &quot;darkgreen&quot;)
+        draw_tree(365, -100, 0.6, &quot;seagreen&quot;)
+        draw_tree(35, -165, 0.45, &quot;olivedrab&quot;)
+        for x in (-150, -110, -70):
+            draw_flower(x, -270, &quot;violet&quot;, 0.75)
+        for x in (55, 85, 115):
+            draw_flower(x, -320, &quot;salmon&quot;, 0.75)
+        draw_flower(350, -230, &quot;red&quot;)
+        draw_flower(390, -280, &quot;orange&quot;)
+        screen.title(&quot;Project 3 - Enhanced | O: original | E: enhanced&quot;)
+
+    # Keep each scene displayed until the user changes it or closes the window.
+    show_original()
+    screen.onkey(show_enhanced, &quot;e&quot;)
+    screen.onkey(show_enhanced, &quot;E&quot;)
+    screen.onkey(show_original, &quot;o&quot;)
+    screen.onkey(show_original, &quot;O&quot;)
+    screen.listen()
+
+
+# This is the main() function that starts off the execution
+def main():
+    t, screen = setup_turtle()
+    draw_scene(t)
+    screen.mainloop()
+
+# if this script is executed, call the main() function
+# meaning when is file is run directly
+if __name__ == &quot;__main__&quot;:
+    main()</code></pre></section><footer>Arman Malhi · CS 110 · University of Oregon</footer></main></body></html>

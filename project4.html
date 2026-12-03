@@ -1,0 +1,189 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Project 4 — Text Processing | CS 110</title><link rel="stylesheet" href="styles.css"></head><body><main><header><a href="index.html">← About Me</a><h1>Project 4 — Text Processing</h1><p>Documentation and comparative text analysis</p></header><section><h2>Overview</h2><p>Seven documented functions compare basic word counting with spaCy tokenization and lemmatization using Chapter 1 of Pride and Prejudice. The uploaded notebook contains no saved execution outputs.</p></section><section><div style='white-space:pre-wrap'># CS 110 — Project 4: Text Processing Documentation and Analysis
+
+**Student copy — reconstructed from the Project 4 assignment handout.** This version contains all seven required functions, complete docstrings, and a basic vs. spaCy text-frequency comparison. It uses **Chapter 1 of *Pride and Prejudice*** from Project Gutenberg for a reproducible excerpt. The original class Colab notebook was not accessible, so its excerpt and exact implementation could differ.
+
+Run **Runtime → Run all** in Google Colab.</div></section><section><div style='white-space:pre-wrap'>## Setup
+We use `requests` to download public-domain text and spaCy to remove stop words, punctuation, and short tokens while normalizing words to their lemmas.</div></section><section><h2>Python notebook cell</h2><pre><code># Install spaCy&#x27;s small English language model if it is missing.
+import sys
+import subprocess
+import importlib.util
+
+if importlib.util.find_spec(&quot;spacy&quot;) is None:
+    subprocess.check_call([sys.executable, &quot;-m&quot;, &quot;pip&quot;, &quot;install&quot;, &quot;spacy&quot;, &quot;-q&quot;])
+
+import spacy
+try:
+    nlp = spacy.load(&quot;en_core_web_sm&quot;)
+except OSError:
+    subprocess.check_call([sys.executable, &quot;-m&quot;, &quot;spacy&quot;, &quot;download&quot;, &quot;en_core_web_sm&quot;, &quot;-q&quot;])
+    nlp = spacy.load(&quot;en_core_web_sm&quot;)
+
+import re
+from collections import Counter
+from urllib.request import urlopen
+</code></pre></section><section><div style='white-space:pre-wrap'>## Part 1–2: Seven documented functions</div></section><section><h2>Python notebook cell</h2><pre><code>def fetch_text(raw_url):
+    &quot;&quot;&quot;Download a UTF-8 text document from a public URL.
+
+    Parameters:
+        raw_url (str): Direct URL to a plain-text document.
+
+    Returns:
+        str: Downloaded text with a UTF-8 byte-order mark removed, if present.
+
+    Raises:
+        ValueError: If the URL does not use HTTP or HTTPS.
+        URLError: If the text cannot be downloaded.
+
+    Notes:
+        Network access is required. This function does not extract chapters.
+    &quot;&quot;&quot;
+    if not raw_url.startswith((&quot;https://&quot;, &quot;http://&quot;)):
+        raise ValueError(&quot;Please provide an HTTP or HTTPS URL.&quot;)
+    with urlopen(raw_url, timeout=30) as response:
+        return response.read().decode(&quot;utf-8-sig&quot;, errors=&quot;replace&quot;)
+
+
+def print_text_stats(text):
+    &quot;&quot;&quot;Display simple measurements of an input text.
+
+    Parameters:
+        text (str): The text whose characters, words, and lines are counted.
+
+    Returns:
+        None: Prints the statistics instead of returning a value.
+
+    Notes:
+        A word is defined here as an item separated by whitespace.
+    &quot;&quot;&quot;
+    print(&quot;Characters:&quot;, len(text))
+    print(&quot;Whitespace-separated words:&quot;, len(text.split()))
+    print(&quot;Lines:&quot;, len(text.splitlines()))
+
+
+def get_word_counts(text):
+    &quot;&quot;&quot;Count word occurrences with basic lowercasing and punctuation removal.
+
+    Parameters:
+        text (str): Input text to count.
+
+    Returns:
+        collections.Counter: Mapping of lowercase word strings to frequencies.
+
+    Notes:
+        Apostrophes inside contractions are retained. Common stop words such
+        as &#x27;the&#x27; and &#x27;and&#x27; are kept, and words are not lemmatized.
+        An empty string produces an empty Counter.
+    &quot;&quot;&quot;
+    words = re.findall(r&quot;[a-z]+(?:&#x27;[a-z]+)?&quot;, text.lower())
+    return Counter(words)
+
+
+def print_top_10_frequent_words(text):
+    &quot;&quot;&quot;Print the ten most frequent words from basic text processing.
+
+    Parameters:
+        text (str): Text to be analyzed with get_word_counts().
+
+    Returns:
+        None: Prints up to ten (word, frequency) rows.
+
+    Notes:
+        Fewer than ten rows are shown if fewer unique words exist.
+    &quot;&quot;&quot;
+    for word, count in get_word_counts(text).most_common(10):
+        print(f&quot;{word:&lt;18} {count}&quot;)
+
+
+def word_tokenization_normalization(text):
+    &quot;&quot;&quot;Normalize text using spaCy tokenization, filtering, and lemmatization.
+
+    Parameters:
+        text (str): Text to preprocess.
+
+    Returns:
+        list[str]: Lowercase lemmas of alphabetic tokens that are not stop
+        words and have at least three characters.
+
+    Notes:
+        Drops punctuation, numbers, and tokens shorter than three letters.
+        Stop words are removed using spaCy&#x27;s built-in English list. Output
+        depends on the installed English language model.
+    &quot;&quot;&quot;
+    result = []
+    for token in nlp(text):
+        if token.is_alpha and not token.is_stop:
+            lemma = token.lemma_.lower()
+            if len(lemma) &gt;= 3:
+                result.append(lemma)
+    return result
+
+
+def word_count(word_list):
+    &quot;&quot;&quot;Count how often each word occurs in a sequence of words.
+
+    Parameters:
+        word_list (list[str]): Preprocessed word strings to count.
+
+    Returns:
+        collections.Counter: Frequency counts for the supplied words.
+
+    Notes:
+        Returns an empty Counter for an empty list. This function assumes
+        words have already been normalized if normalization is desired.
+    &quot;&quot;&quot;
+    return Counter(word_list)
+
+
+def print_top_15_frequent_words(word_counts):
+    &quot;&quot;&quot;Print up to fifteen words with the highest occurrence counts.
+
+    Parameters:
+        word_counts (collections.Counter): Word-to-frequency mapping.
+
+    Returns:
+        None: Prints the top fifteen (word, frequency) pairs.
+
+    Notes:
+        Displays fewer than fifteen entries if the mapping is smaller.
+    &quot;&quot;&quot;
+    for word, count in word_counts.most_common(15):
+        print(f&quot;{word:&lt;18} {count}&quot;)
+</code></pre></section><section><div style='white-space:pre-wrap'>## Part 3: Text and results
+
+The excerpt is **Chapter 1**, extracted from the public-domain Gutenberg text. If the class notebook uses a different passage, replace the text-loading cell with that exact excerpt before interpreting the results.</div></section><section><h2>Python notebook cell</h2><pre><code>RAW_URL = &quot;https://www.gutenberg.org/files/1342/1342-0.txt&quot;
+full_text = fetch_text(RAW_URL)
+
+# Project Gutenberg contains front matter and the full novel. Extract only Chapter 1.
+chapter_pattern = re.compile(r&quot;(?im)^\s*CHAPTER\s+I\.[\] ]*\s*$&quot;)
+chapter_matches = list(chapter_pattern.finditer(full_text))
+if not chapter_matches:
+    raise ValueError(&quot;Could not locate Chapter I in the downloaded edition.&quot;)
+start = chapter_matches[-1].end() if len(chapter_matches) &gt; 1 else chapter_matches[0].end()
+next_chapter = re.search(r&quot;(?im)^\s*CHAPTER\s+II\.\s*$&quot;, full_text[start:])
+if not next_chapter:
+    raise ValueError(&quot;Could not locate Chapter II boundary.&quot;)
+text = full_text[start:start + next_chapter.start()].strip()
+print(&quot;Text preview:&quot;, text[:200].replace(&quot;\n&quot;, &quot; &quot;))
+print_text_stats(text)
+</code></pre></section><section><h2>Python notebook cell</h2><pre><code>print(&quot;BASIC PROCESSING — TOP 10&quot;)
+print_top_10_frequent_words(text)
+print(&quot;\nSPACY PROCESSING — TOP 15&quot;)
+clean_words = word_tokenization_normalization(text)
+clean_counts = word_count(clean_words)
+print_top_15_frequent_words(clean_counts)
+</code></pre></section><section><div style='white-space:pre-wrap'>## Comparative analysis (draft to personalize)
+
+**Important:** This analysis describes the Chapter 1 excerpt used here. The assignment requires your own wording and specific references to the actual outputs. After running the notebook, verify the words listed below against the output and revise this draft in your own words before submitting.
+
+The basic word-frequency list and the spaCy list give different pictures of the same passage from *Pride and Prejudice*. In the basic results, short everyday words such as “the,” “and,” and “of” appear frequently. These words help sentences make sense, but they do not tell us very much about what happens in the story. The spaCy results are more useful because they highlight the people, subjects, and events in the passage.
+
+The two approaches differ because spaCy does extra cleaning before counting. It splits the text into tokens, filters out common stop words and punctuation, leaves out very short words, and uses lemmatization to group related forms under a base word. For example, different forms of a verb can count together instead of being treated as separate words. The basic approach still counts common words and usually keeps different word forms separate.
+
+After the cleaning, the important words can help us recognize the chapter’s focus on relationships, marriage, and the Bennet family. Names and words connected to the characters become easier to notice. I think the cleaned list is better for understanding the passage’s main ideas, while the basic list mainly shows which words appear most often overall.</div></section><section><div style='white-space:pre-wrap'>## Final checks
+
+- [ ] Run **Runtime → Run all** and confirm both rankings display.
+- [ ] Check that the analysis mentions words that **actually** appear in your output, and rewrite it in your own words.
+- [ ] If the Canvas notebook uses a different excerpt, replace this text with the course excerpt and update the analysis.
+- [ ] Download the finished notebook from **File → Download → Download .ipynb** and submit it on Canvas.
+
+**Note:** The seven function names and docstring requirements come from the provided Project 4 handout. The implementations and excerpt selection in this replacement notebook are newly written because the original shared notebook was inaccessible.</div></section><footer>Arman Malhi · CS 110 · University of Oregon</footer></main></body></html>
